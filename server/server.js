@@ -1,9 +1,11 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
+const jobRoutes = require("./routes/jobRoutes");
 
 const app = express();
 app.use(express.json());
+app.use("/api/jobs", jobRoutes);
 
 app.get("/", (req, res) => {
   res.send("Job Tracker API is running");
