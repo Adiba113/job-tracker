@@ -40,10 +40,24 @@ function App() {
       })
       .catch((err) => setError(err.message));
   }
+
   function handleDelete(id) {
     fetch(`/api/jobs/${id}`, { method: "DELETE" })
       .then((res) => {
         if (!res.ok) throw new Error(`Could not delete job: ${res.status}`);
+        loadJobs();
+      })
+      .catch((err) => setError(err.message));
+  }
+
+  function handleStatusChange(id, status) {
+    fetch(`/api/jobs/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Could not update job: ${res.status}`);
         loadJobs();
       })
       .catch((err) => setError(err.message));
@@ -85,7 +99,16 @@ function App() {
         <ul>
           {jobs.map((job) => (
             <li key={job._id}>
-              <strong>{job.company}</strong> – {job.position} ({job.status})
+              <strong>{job.company}</strong> – {job.position}{" "}
+              <select
+                value={job.status}
+                onChange={(e) => handleStatusChange(job._id, e.target.value)}
+              >
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+              </select>{" "}
               <button onClick={() => handleDelete(job._id)}>Delete</button>
             </li>
           ))}
