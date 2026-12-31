@@ -4,6 +4,7 @@ function App() {
   const [jobs, setJobs] = useState([]);
   const [error, setError] = useState("");
   const [form, setForm] = useState({ company: "", position: "", status: "Applied" });
+  const [filter, setFilter] = useState("All");
 
   function loadJobs() {
     fetch("/api/jobs")
@@ -63,6 +64,10 @@ function App() {
       .catch((err) => setError(err.message));
   }
 
+  // Jobs to show, based on the filter. "All" shows everything.
+  const visibleJobs =
+    filter === "All" ? jobs : jobs.filter((job) => job.status === filter);
+
   if (error) return <p>Error: {error}</p>;
 
   return (
@@ -93,11 +98,22 @@ function App() {
         <button type="submit">Add Job</button>
       </form>
 
-      {jobs.length === 0 ? (
-        <p>No jobs yet.</p>
+      <p>
+        Show:{" "}
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option>All</option>
+          <option>Applied</option>
+          <option>Interview</option>
+          <option>Offer</option>
+          <option>Rejected</option>
+        </select>
+      </p>
+
+      {visibleJobs.length === 0 ? (
+        <p>No jobs to show.</p>
       ) : (
         <ul>
-          {jobs.map((job) => (
+          {visibleJobs.map((job) => (
             <li key={job._id}>
               <strong>{job.company}</strong> – {job.position}{" "}
               <select
