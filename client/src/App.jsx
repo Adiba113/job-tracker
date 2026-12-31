@@ -40,6 +40,14 @@ function App() {
       })
       .catch((err) => setError(err.message));
   }
+  function handleDelete(id) {
+    fetch(`/api/jobs/${id}`, { method: "DELETE" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Could not delete job: ${res.status}`);
+        loadJobs();
+      })
+      .catch((err) => setError(err.message));
+  }
 
   if (error) return <p>Error: {error}</p>;
 
@@ -78,6 +86,7 @@ function App() {
           {jobs.map((job) => (
             <li key={job._id}>
               <strong>{job.company}</strong> – {job.position} ({job.status})
+              <button onClick={() => handleDelete(job._id)}>Delete</button>
             </li>
           ))}
         </ul>
